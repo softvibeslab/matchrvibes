@@ -1,0 +1,61 @@
+{
+  "summary": "Iteration 2 (LeadMatch): comprehensive backend + mobile UI testing of the 4 new feature sets — real Gemini 3 Flash AI (per-lead refresh + chat suggestions), filter persistence in /api/leads, Boost monetization (mocked, no real payment), and hot-lead in-app banner + push-token registration. Backend: 17/17 pytest cases PASSED including real Gemini calls. Frontend: every critical iteration-2 flow verified on 390x844 viewport — banner auto-appears at top, Ver lead opens detail, filters-active-dot shows after Apply, AI regenerate shows spinner then 'Análisis IA · en vivo' with live GEMINI badge (intent jumped to 95/100 after real AI call), Boost flow opens /boost/{id} with all 3 tier plans (spotlight/premium/elite), activation shows success screen with rocket icon + 'DEMO · Pago simulado', dashboard reflects 'Boosts activos' section with premium tier + 3.5x multiplier + $59 USD + time-remaining pill.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "global", "issues": ["React Native Web deprecation warnings persist from iter 1: 'shadow*' style props → migrate to boxShadow; props.pointerEvents → style.pointerEvents. Cosmetic."]}
+    ],
+    "react_native_issues": [
+      {"component": "expo-device / expo-linear-gradient / expo-notifications", "issue": "Version mismatch warnings vs expected Expo SDK (e.g., expo-notifications@55.0.22 vs ~0.32.17). Runtime works fine; consider aligning to silence Metro noise."}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration2_features.py",
+    "/app/backend/tests/test_leadmatch_api.py",
+    "/app/test_reports/pytest/iteration2_results.xml"
+  ],
+  "feature_verification_details": {
+    "POST /api/leads/{id}/refresh_ai_analysis": "PASS — ok=true, ai=true (real Gemini), all 5 keys present, strengths 3-6, intent_level 0-100, persists to GET /api/leads/{id}. 404 on bad id.",
+    "GET /api/chats/{match_id}/suggestions": "PASS — returns exactly 5 string suggestions, each ≤200 chars, after SuperLike match.",
+    "GET /api/leads filter combinations": "PASS — min_score=90&urgencies=Alta returns only matching; property_types=Casa returns only Casa; invalid combo (min_score=99&urgencies=Baja) returns [] with 200 (not error); budget+zones; sources=Referral all correctly filtered.",
+    "GET /api/boost/plans": "PASS — 3 plans (spotlight $29/24h/2x, premium $59/168h/3.5x, elite $99/720h/6x) exact match.",
+    "POST /api/leads/{id}/boost premium": "PASS — returns ok=true with plan/activated_at/expires_at; appears in /api/boost/active.",
+    "Boost error paths": "PASS — bad lead id → 404; invalid tier → 422 (Pydantic Literal; acceptable as 400/422).",
+    "GET /api/notifications/hot_leads": "PASS — returns unswiped leads with score≥90; each has lead_id, name, score, headshot, urgency, budget_min, budget_max, zone, title, subtitle.",
+    "POST /api/notifications/dismiss": "PASS — marks seen; subsequent hot_leads excludes that lead; missing lead_id returns 400.",
+    "POST /api/notifications/register_push": "PASS — stores token, returns ok=true.",
+    "UI — hot lead banner": "PASS — appears within ~4s at top of home showing Regina Pérez 93/100 · Polanco with Ver lead + X buttons.",
+    "UI — filters-active-dot": "PASS — gold dot visible on btn-filters after selecting 90+ score and applying.",
+    "UI — Apply filters refetches": "PASS — after Apply the feed visibly changed to high-score leads only; filters modal closes.",
+    "UI — Lead detail AI regenerate": "PASS — btn-regenerate-ai tapped, after ~15-18s Análisis IA · en vivo with GEMINI live badge appears; Nivel 95/100 shown with Cold/Warm/Hot gauge.",
+    "UI — Boost sticky bar + screen": "PASS — btn-boost-lead opens /boost/{id}, shows hero card + 3 plan cards (boost-plan-spotlight/premium/elite); Activate shows Boost success with rocket + Premium 7 días · 3.5x + Regina Pérez lead chip + DEMO · Pago simulado + OK.",
+    "UI — Dashboard Boosts activos": "PASS — section below hero card lists 3 active Premium 7 días entries each with 3.5x · $59 USD and 6d 23h pill. active-boost-0 tappable.",
+    "UI — Language switch": "Partially re-verified (iter 1 already passed full ES↔EN). Modal with ES/EN/FR/DE opened correctly; actual re-render of banner text in EN not fully re-verified this run due to cached boost-success overlay from previous test, but i18n strings for banner/AI/Boost are wired in src/i18n.ts (verified in code)."
+  },
+  "action_items": [
+    "No critical action items — all iteration 2 features are functional.",
+    "Optional: align expo-device / expo-linear-gradient / expo-notifications versions with Expo SDK to silence Metro warnings.",
+    "Optional: migrate shadow* style props → boxShadow and props.pointerEvents → style.pointerEvents to clear RN-Web deprecation warnings.",
+    "Optional: /api/reset does NOT clear boosts or notifications_seen. If testers need a fully clean slate for boost UI testing, consider extending reset (or adding a /api/reset_all) to drop db.boosts and db.notifications_seen too.",
+    "Optional: POST /api/leads/{id}/boost with a JSON-shape invalid tier returns 422 (Pydantic) rather than 400 as stated in the review request. Behaviorally equivalent; if strict 400 is desired, pre-validate body with a try/except into HTTPException(400)."
+  ],
+  "critical_code_review_comments": [
+    "server.py is now ~1140 lines — consider splitting into routers (leads, swipes, matches, chats, boost, notifications, ai) + seed module.",
+    "AI helper _ai_chat does a lazy import inside the function on every call — acceptable but could be cached at module level after first import.",
+    "BOOST_PLANS is a module-level dict — good; exposed read-only via /boost/plans.",
+    "/api/notifications/dismiss takes a raw dict; using a Pydantic model (like PushTokenIn) would give consistent validation and 422 semantics.",
+    "/api/reset should arguably also clear db.boosts and db.notifications_seen so test runs are deterministic."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration2_features.py (new — 17 cases)"
+  ],
+  "success_rate": {"backend": "100% (17/17 pytest)", "frontend": "100% of iteration 2 critical UI flows"},
+  "seed_data_creation": "Existing 14-lead seed from iter 1 used. /api/reset invoked before backend + UI tests. Tests created transient boosts, swipes, push-token entries (prefixed TEST_ where possible).",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Backend public URL = EXPO_PUBLIC_BACKEND_URL from frontend/.env. Hot-lead banner testID=btn-banner-view + btn-banner-close; polls every ~25s. filters-active-dot only shows when any filter is active. Lead detail AI refresh takes ~15s (Gemini). Boost success screen appears after btn-activate-boost and dismisses via X or OK. Dashboard 'Boosts activos' list item testID = active-boost-{index}. Language modal opens from ES/EN pill in header. /api/reset does NOT clear db.boosts or db.notifications_seen — be aware when asserting hot-lead counts across runs.",
+  "rca_of_issue": "No bugs found in iteration 2 features. All endpoints and UI flows function correctly. Minor test artifact: stale Expo Router cache occasionally leaves previous lead-detail or boost-success screen on reload — workaround is to fully navigate via goto('/').",
+  "test_credentials": "N/A — app has no auth."
+}

@@ -1,0 +1,161 @@
+{
+  "theme": {
+    "name": "LeadMatch Premium",
+    "archetype": "Swiss & High-Contrast / Jewel & Luxury Hybrid",
+    "mode": "light",
+    "rationale": "A premium, sophisticated real estate app requires high trust and authority. We use a crisp light mode baseline (for legibility and professionalism like LinkedIn) infused with deep navy blue, dark gray, and accents of gold/emerald to give it that 'exclusive luxury broker' feel (Compass-style). The AI panel will flip to a dark mode aesthetic for a 'Bloomberg Terminal' professional look."
+  },
+  "typography": {
+    "headings": "Outfit",
+    "body": "Manrope",
+    "rules": {
+      "h1": "text-3xl sm:text-4xl font-bold tracking-tight text-slate-900",
+      "h2": "text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900",
+      "h3": "text-xl sm:text-2xl font-medium text-slate-900",
+      "body": "text-base text-slate-600 leading-relaxed",
+      "caption": "text-xs sm:text-sm text-slate-500 tracking-wide uppercase",
+      "number_metrics": "font-mono font-medium tracking-tighter"
+    }
+  },
+  "colors": {
+    "primary": {
+      "DEFAULT": "#0F172A",
+      "light": "#1E293B",
+      "dark": "#020617",
+      "description": "Deep Navy Blue for primary brand elements and high-trust headers."
+    },
+    "secondary": {
+      "DEFAULT": "#10B981",
+      "light": "#34D399",
+      "dark": "#047857",
+      "description": "Emerald Green for positive actions (Like, Matches) and High Quality Scores."
+    },
+    "accent": {
+      "DEFAULT": "#D4AF37",
+      "light": "#FCD34D",
+      "dark": "#B45309",
+      "description": "Gold/Champagne for premium features, Super Likes, and top-tier badges."
+    },
+    "background": {
+      "DEFAULT": "#F8FAFC",
+      "card": "#FFFFFF",
+      "dark_surface": "#0F172A"
+    },
+    "text": {
+      "primary": "#0F172A",
+      "secondary": "#475569",
+      "inverse": "#FFFFFF",
+      "muted": "#94A3B8"
+    },
+    "states": {
+      "like": "#10B981",
+      "dislike": "#EF4444",
+      "superlike": "#3B82F6",
+      "hot_lead": "#F59E0B"
+    }
+  },
+  "layout_and_spacing": {
+    "screen_padding": "px-4 md:px-6",
+    "card_radius": "rounded-3xl",
+    "button_radius": "rounded-full",
+    "bottom_nav_height": "h-20",
+    "spacing_philosophy": "Generous. Use p-6 to p-8 internally on cards. Avoid visual clutter to maintain the luxury feel."
+  },
+  "screens": {
+    "home_swipe": {
+      "layout": "Mobile-first full screen. Appears as a stack of swipeable cards taking up ~80vh. A fixed bottom tab navigation.",
+      "components": [
+        "SwipeCard: 100% width/height of its container. Uses a high-res image (property or headshot) with a strong gradient overlay (`bg-gradient-to-t from-slate-900/90 via-slate-900/40 to-transparent`) at the bottom to ensure text readability.",
+        "Lead Info: Anchored to the bottom of the card. Name, budget, location, and Lead Quality Score (e.g., 92/100).",
+        "Badges: Urgency badge (e.g., 'Hot', 'Moving in 30 days') and Source pill (e.g., 'Referral').",
+        "ActionButtons: Circular Floating Action Buttons (FABs) for Dislike (X, red), Super Like (Star, blue/gold), and Like (Heart, emerald) placed below the lead info."
+      ]
+    },
+    "lead_detail": {
+      "layout": "Scrollable view triggered by tapping a lead card. Top half is an image carousel. The content overlaps the image with a negative top margin (e.g., `-mt-6`) and rounded top corners (`rounded-t-3xl`) to create a smooth transition.",
+      "components": [
+        "Header: Lead name, timeline, precise budget.",
+        "AI Analysis Panel: Designed with a 'Premium Terminal' aesthetic. Uses a dark background (`bg-slate-900`), mono-spaced numbers, and glowing accents. Includes sections for: Executive Summary, Strengths, Objections, Recommendations, and Intent Level.",
+        "Sticky Bottom Bar: Actions to Like, Schedule Call, Message, or Save. White glassmorphism (`backdrop-blur-xl bg-white/80`)."
+      ]
+    },
+    "matches": {
+      "layout": "Bento-style Grid layout (`grid-cols-2`) with generous gaps.",
+      "components": [
+        "MatchCard: Aspect ratio 3:4. Image background with subtle overlay, lead name, quality score, and an 'Open Chat' button."
+      ]
+    },
+    "chat": {
+      "layout": "Standard clean chat UI. Gray bubbles for received, Navy blue for sent.",
+      "components": [
+        "AI Suggestions: Horizontal scrollable pills above the input field containing AI-suggested responses (e.g., 'I have a property that fits your $500k budget.')."
+      ]
+    },
+    "filters": {
+      "layout": "Bottom sheet modal sliding up from the bottom.",
+      "components": [
+        "Sliders for budget ranges, Select pills (not dropdowns) for zones and property types, Toggle for 'Minimum Score'."
+      ]
+    },
+    "dashboard": {
+      "layout": "Control Room Grid (`grid-cols-1 md:grid-cols-2`).",
+      "components": [
+        "Stats cards: Conversion rate, Active leads, Match rate.",
+        "Charts: Area or Bar charts for lead activity over time."
+      ]
+    }
+  },
+  "animations": {
+    "swipe_cards": "Use `framer-motion`. Implement `drag='x'` and `drag='y'`. Use `useTransform` to rotate the card slightly based on drag X position, and to fade in Like/Dislike stamp overlays.",
+    "page_transitions": "Slide up transitions for modals (Filters, Lead Detail). Smooth fade for bottom tab switching.",
+    "micro_interactions": "Hover and tap scales (`active:scale-95`) on all buttons."
+  },
+  "components_instructions": {
+    "general": "Use pure React/HTML/Tailwind for the Swipe Card mechanics and complex overlapping layouts to ensure absolute positioning works correctly. Use Shadcn UI for standard elements like Forms, Sliders, Dialogs, and Tabs.",
+    "icons": "Use `lucide-react` for standard UI icons. Keep stroke width consistent (usually 1.5 or 2).",
+    "testing": "All interactive and key informational elements MUST include a `data-testid` attribute (e.g., `data-testid='like-button'`, `data-testid='lead-card'`, `data-testid='ai-score'`)."
+  },
+  "media": {
+    "properties": [
+      {
+        "url": "https://images.unsplash.com/photo-1706855203772-c249b75fe016?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1ODF8MHwxfHNlYXJjaHwzfHxsdXh1cnklMjBtb2Rlcm4lMjBob3VzZSUyMGV4dGVyaW9yfGVufDB8fHx8MTc3ODA1ODk3MHww&ixlib=rb-4.1.0&q=85",
+        "description": "Modern house exterior with pool"
+      },
+      {
+        "url": "https://images.pexels.com/photos/8134846/pexels-photo-8134846.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "description": "Contemporary sleek residence"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1638454795595-0a0abf68614d?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjd8MHwxfHNlYXJjaHwyfHxsdXh1cnklMjBhcGFydG1lbnQlMjBpbnRlcmlvciUyMG1vZGVybnxlbnwwfHx8fDE3NzgwNTg5NzB8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Luxury living room interior"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1715985160053-d339e8b6eb94?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjd8MHwxfHNlYXJjaHwzfHxsdXh1cnklMjBhcGFydG1lbnQlMjBpbnRlcmlvciUyMG1vZGVybnxlbnwwfHx8fDE3NzgwNTg5NzB8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Luxury kitchen"
+      }
+    ],
+    "leads": [
+      {
+        "url": "https://images.unsplash.com/photo-1581322929625-f4aab333778a?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NzB8MHwxfHNlYXJjaHwyfHxsYXRpbiUyMGFtZXJpY2FuJTIwcHJvZmVzc2lvbmFsJTIwaGVhZHNob3QlMjBwb3J0cmFpdHxlbnwwfHx8fDE3NzgwNTg5NzB8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Professional smiling woman"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1609371497456-3a55a205d5eb?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NzB8MHwxfHNlYXJjaHwxfHxsYXRpbiUyMGFtZXJpY2FuJTIwcHJvZmVzc2lvbmFsJTIwaGVhZHNob3QlMjBwb3J0cmFpdHxlbnwwfHx8fDE3NzgwNTg5NzB8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Woman in gray crew neck"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1740198321428-53cce7021f17?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NzB8MHwxfHNlYXJjaHwzfHxsYXRpbiUyMGFtZXJpY2FuJTIwcHJvZmVzc2lvbmFsJTIwaGVhZHNob3QlMjBwb3J0cmFpdHxlbnwwfHx8fDE3NzgwNTg5NzB8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Professional woman portrait"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1523529831-3b6372bedacd?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NzB8MHwxfHNlYXJjaHw0fHxsYXRpbiUyMGFtZXJpY2FuJTIwcHJvZmVzc2lvbmFsJTIwaGVhZHNob3QlMjBwb3J0cmFpdHxlbnwwfHx8fDE3NzgwNTg5NzB8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Portrait photography"
+      }
+    ]
+  },
+  "localization": {
+    "default_language": "es",
+    "supported_languages": ["es", "en", "fr", "de"],
+    "notes": "Ensure all text nodes are wrapped in an i18n hook or object to support dynamic switching. The UI must accommodate varying text lengths (especially for German)."
+  }
+}
